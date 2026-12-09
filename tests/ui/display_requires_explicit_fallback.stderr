@@ -22,6 +22,8 @@ help: the trait `HtmlText` is not implemented for `CustomDisplay`
 note: required by a bound in `HtmlWriter::<W>::write_text`
   --> src/html_writer.rs
    |
+   | impl<W: AsyncWrite + Unpin> HtmlWriter<W> {
+...
    |     pub async fn write_text<T: HtmlText + ?Sized>(&mut self, value: &T) -> io::Result<()> {
    |                                ^^^^^^^^ required by this bound in `HtmlWriter::<W>::write_text`
    = note: this error originates in the macro `html` (in Nightly builds, run with -Z macro-backtrace for more info)
