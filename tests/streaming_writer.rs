@@ -16,7 +16,7 @@ struct State {
     bytes: Vec<u8>,
     write_polls: usize,
     flush_polls: usize,
-    max_chunk: usize,
+    write_size_maximum: usize,
     short: Option<usize>,
     fail_after: Option<usize>,
     pause_after: Option<usize>,
@@ -38,7 +38,7 @@ impl AsyncWrite for TestSink {
     ) -> Poll<io::Result<usize>> {
         let mut state = self.0.borrow_mut();
         state.write_polls += 1;
-        state.max_chunk = state.max_chunk.max(bytes.len());
+        state.write_size_maximum = state.write_size_maximum.max(bytes.len());
         if state.pending_writes > 0 {
             state.pending_writes -= 1;
             cx.waker().wake_by_ref();
@@ -113,7 +113,7 @@ fn large_unicode_values_stream_with_tiny_buffers() -> io::Result<()> {
             assert!(out.buffered_len() <= capacity);
             out.finish().await?;
             assert_eq!(sink.0.borrow().bytes, expected.as_bytes());
-            assert!(sink.0.borrow().max_chunk <= capacity);
+            assert!(sink.0.borrow().write_size_maximum <= capacity);
         }
         Ok(())
     })
