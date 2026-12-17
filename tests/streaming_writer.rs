@@ -17,7 +17,7 @@ struct State {
     write_polls: usize,
     flush_polls: usize,
     write_size_maximum: usize,
-    short: Option<usize>,
+    write_size_limit: Option<usize>,
     fail_after: Option<usize>,
     pause_after: Option<usize>,
     pending_writes: usize,
@@ -68,7 +68,7 @@ impl AsyncWrite for TestSink {
         }
         let count = bytes
             .len()
-            .min(state.short.unwrap_or(usize::MAX))
+            .min(state.write_size_limit.unwrap_or(usize::MAX))
             .min(remaining);
         state.bytes.extend_from_slice(&bytes[..count]);
         Poll::Ready(Ok(count))
@@ -106,7 +106,7 @@ fn large_unicode_values_stream_with_tiny_buffers() -> io::Result<()> {
         for capacity in [1, 2, 7, 32] {
             let sink = TestSink::default();
             sink.0.borrow_mut().pending_writes = 3;
-            sink.0.borrow_mut().short = Some(3);
+            sink.0.borrow_mut().write_size_limit = Some(3);
             let mut out = HtmlWriter::with_capacity(sink.clone(), capacity)?;
             assert_eq!(out.capacity(), capacity);
             out.write_text(source.as_str()).await?;
@@ -122,7 +122,7 @@ fn large_unicode_values_stream_with_tiny_buffers() -> io::Result<()> {
 #[test]
 fn cancelling_and_resuming_a_partial_flush_does_not_duplicate_bytes() -> io::Result<()> {
     let sink = TestSink::default();
-    sink.0.borrow_mut().short = Some(2);
+    sink.0.borrow_mut().write_size_limit = Some(2);
     sink.0.borrow_mut().pause_after = Some(2);
     let mut out = HtmlWriter::with_capacity(sink.clone(), 8)?;
     block_on(out.write_literal("abcdef"))?;
