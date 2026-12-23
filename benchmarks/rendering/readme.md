@@ -49,6 +49,10 @@ Consumer yields are not sleeps, actual network delay, or counts of `Body::poll_f
 
 Each record reports, for the measured operations only, `wall_time`, `cpu_time`, `user_cpu_time`, `system_cpu_time`, both context-switch counts, `output_bytes`, `sink_events` (writes, or frames for HTTP), and for HTTP `first_frame_time`. Summaries divide these totals by operations. Total CPU time has microsecond resolution, but Linux splits it into user and system time by scheduler ticks, so the split is treated as 10 ms resolution. A percentage change is reported only when every round's baseline is at least 100 quanta; otherwise the metric is unresolved and only differences are shown. Counts are compared by difference, never as percentages. The record signature is the verified output's length and checksum. The runner rejects records whose workload or signature differ from the campaign's first record, and an artifact whose parameters for a variant differ from another artifact's, such as a changed default iteration count.
 
+## Instruction gate
+
+The timed loop is one function, `stage_measured`, never inlined, which the instruction gate counts under callgrind on every pull request (`cargo bake benchmark:instructions --base REV`; `design/rendering.md`). This package is the gate's driver: both trees run the working tree's copy of it, so a change here changes what the gate counts and needs `driver` in the pull request's `Instructions:` line. Its runs, each a stage on a workload under the engine or the reference, with this binary's arguments for it, are listed in [`instructions.json`](instructions.json), which is part of the driver too.
+
 ## Screening and recorded comparisons
 
 ```sh

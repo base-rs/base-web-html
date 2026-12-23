@@ -1,0 +1,48 @@
+name: Instructions
+
+# The gate on instructions (design/rendering.md): the benchmark suite's timed operations, as
+# `stage_measured` runs them, on each workload under the engine and the handwritten reference,
+# counted by callgrind at a pull request and at its first parent, the base it merges into. A stage
+# whose geometric mean over its workloads grows by more than 1% under either, or a change to the
+# benchmark package, which is the driver, fails it, unless the pull request's description has a
+# line that starts with `Instructions:` and says why. It is a workflow of its own, run again on
+# every edit of the pull request, which changes its description, title or base, so that such an
+# edit runs nothing else. It is not yet a required check.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+# A push or an edit makes the run before it stale. Every run counts, none is skipped, so the
+# newest run on a commit is always one that counted it.
+concurrency:
+  group: instructions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  instructions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The commit and its first parent, the base it merges into.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          cache-shared-key: instructions-cargo-bake-v1
+      - name: Install callgrind
+        run: sudo apt-get update && sudo apt-get install --yes valgrind
+      - name: Install Bake launcher
+        run: cargo install cargo-bake --locked
+      - name: Read the pull request's description
+        env:
+          PULL_REQUEST_BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "$PULL_REQUEST_BODY" > "$RUNNER_TEMP/description.md"
+      - name: Count each stage's instructions against the base
+        run: cargo bake --locked benchmark:instructions --base HEAD^1 --description "$RUNNER_TEMP/description.md" --summary "$GITHUB_STEP_SUMMARY"

@@ -18,6 +18,17 @@ resolver = "3"
 [workspace.metadata.bake.release]
 reviewers = ["base-rs/maintainers"]
 
+# The gate on instructions (design/rendering.md): the benchmark suite's timed operations, as
+# `stage_measured` runs them, on each workload under the engine and the handwritten reference,
+# counted by callgrind with `cargo bake benchmark:instructions --base REV`. The runs are listed
+# in `benchmarks/rendering/instructions.json`.
+[workspace.metadata.base-benchmark.instructions]
+package = "base-web-html-benchmark-rendering"
+driver = { binary = "base-web-html-benchmark-rendering" }
+driver-paths = ["benchmarks/rendering"]
+threshold = 0.01
+workloads-command = ["cp", "benchmarks/rendering/instructions.json", "{directory}/workloads.json"]
+
 [dependencies]
 base-web-html-macros = { version = "=0.2.0", path = "macros" }
 bytes = { version = "1.12.1", optional = true }
