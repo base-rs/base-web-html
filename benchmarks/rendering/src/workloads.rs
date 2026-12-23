@@ -57,21 +57,7 @@ fn run_with(
         }
     });
     let interval = Interval::start_with(usage)?;
-    let mut events = 0_u64;
-    let mut first_frame_ns = 0_u128;
-    block_on(async {
-        for _ in 0..config.iterations {
-            let stats = operation(config, black_box(&text), &mut out).await;
-            assert_eq!(
-                stats.bytes,
-                expected.len(),
-                "timed output length changed after preflight"
-            );
-            events += stats.events;
-            first_frame_ns += stats.first_frame_ns;
-            black_box(stats.bytes);
-        }
-    });
+    let (events, first_frame_ns) = stage_measured(config, &text, &mut out, expected.len());
     let mut sample = interval
         .finish(config.iterations)?
         .with(Metric::total(
@@ -92,6 +78,31 @@ fn run_with(
     Ok(ProcessRecord::new(WORKLOAD, parameters)
         .with_signature(format!("{}:{checksum:016x}", expected.len()))
         .with_sample(sample))
+}
+
+/// The timed operations, returning their sink events and summed time to first frame: one function, never inlined, whose instructions the instruction gate counts alone under callgrind (`[workspace.metadata.base-benchmark.instructions]`). It is synchronous and runs the executor inside it, as an async function's state machine could be inlined into its caller's, and it is neither generic nor recursive, since callgrind counts from its entry, matched by its name's last component, to its return.
+#[inline(never)]
+fn stage_measured(
+    config: &BenchmarkConfig,
+    text: &str,
+    out: &mut HtmlWriter<OutputSink>,
+    expected: usize,
+) -> (u64, u128) {
+    let mut events = 0_u64;
+    let mut first_frame_ns = 0_u128;
+    block_on(async {
+        for _ in 0..config.iterations {
+            let stats = operation(config, black_box(text), out).await;
+            assert_eq!(
+                stats.bytes, expected,
+                "timed output length changed after preflight"
+            );
+            events += stats.events;
+            first_frame_ns += stats.first_frame_ns;
+            black_box(stats.bytes);
+        }
+    });
+    (events, first_frame_ns)
 }
 
 async fn operation(

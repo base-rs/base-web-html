@@ -10,7 +10,7 @@ The observations below predate the shared benchmark/performance skills. They rem
 
 Run `cargo bench --bench render` from the repository root. The benchmark compares the template macro with handwritten async `HtmlWriter` calls using the same escaping implementation. Each renders four user names, including Unicode and HTML-sensitive characters. Both the engine output buffer and a preallocated destination `Vec<u8>` are reused. Each render explicitly flushes; the measuring destination observes and clears its bytes on flush. Each batch contains 100,000 renders inside one executor invocation; five batches run with the template measured before the handwritten baseline each time.
 
-This isolates generated-code overhead relative to the writer implementation. It does not compare the engine with an independently optimized escaper or other template engines. It does not measure network output, time to first byte, peak memory, allocation counts, compilation time, or agent success. These remain separate evaluation questions. There is no agreed performance regression threshold yet.
+This isolates generated-code overhead relative to the writer implementation. It does not compare the engine with an independently optimized escaper or other template engines. It does not measure network output, time to first byte, peak memory, allocation counts, compilation time, or agent success. These remain separate evaluation questions. Instruction counts are gated: a stage of the benchmark suite that grows by more than 1% needs a stated reason (`design/rendering.md`). There is no agreed threshold for times.
 
 ## Async-first observation
 
