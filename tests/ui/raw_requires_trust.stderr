@@ -10,5 +10,7 @@ error[E0308]: mismatched types
 note: method defined here
  --> src/html_writer.rs
   |
+  | impl<W: AsyncWrite + Unpin> HtmlWriter<W> {
+...
   |     pub async fn write_trusted(&mut self, value: TrustedHtml<'_>) -> io::Result<()> {
   |                  ^^^^^^^^^^^^^

@@ -7,7 +7,7 @@ use futures::io::AsyncWriteExt;
 use futures::task::noop_waker;
 use std::cell::{Cell, RefCell};
 use std::io;
-use std::pin::Pin;
+use std::pin::{Pin, pin};
 use std::rc::Rc;
 use std::task::{Context, Poll};
 
@@ -288,7 +288,7 @@ fn cancelled_templates_abandon_the_writer() -> io::Result<()> {
     let mut cx = Context::from_waker(&waker);
     {
         // The destination stalls inside the attribute, as a slow client could arrange.
-        let mut template = Box::pin(html! { out; a href="/profile" title=(user) { "Profile" } });
+        let mut template = pin!(html! { out; a href="/profile" title=(user) { "Profile" } });
         assert!(template.as_mut().poll(&mut cx).is_pending());
     }
     assert!(out.is_abandoned());
@@ -321,7 +321,7 @@ async fn section(
     let written = sink.0.borrow().bytes.len();
     sink.0.borrow_mut().pause_after = Some(written);
     {
-        let mut slow = Box::pin(html! { out; p title=("pending") { "slow" } });
+        let mut slow = pin!(html! { out; p title=("pending") { "slow" } });
         let mut cx = Context::from_waker(waker);
         assert!(slow.as_mut().poll(&mut cx).is_pending());
     }
