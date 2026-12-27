@@ -5,6 +5,7 @@ use super::*;
 use base_benchmark::Measurement;
 use base_web_html::AsyncWrite;
 use futures::task::{ArcWake, waker};
+use std::pin::pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::task::Context;
@@ -303,7 +304,7 @@ fn counting_sink_close_and_finite_consumer_yields() {
         Pin::new(&mut sink).poll_close(&mut cx).map(Result::unwrap),
         Poll::Ready(())
     );
-    let mut yields = Box::pin(yield_consumer(2));
+    let mut yields = pin!(yield_consumer(2));
     assert!(yields.as_mut().poll(&mut cx).is_pending());
     assert!(yields.as_mut().poll(&mut cx).is_pending());
     assert!(yields.as_mut().poll(&mut cx).is_ready());

@@ -10,7 +10,7 @@ use http_body::Body;
 use std::cell::Cell;
 use std::future::{pending, poll_fn};
 use std::io;
-use std::pin::Pin;
+use std::pin::{Pin, pin};
 use std::rc::Rc;
 use std::task::{Context, Poll};
 
@@ -271,8 +271,7 @@ fn abandoned_templates_end_the_body_with_an_error() -> io::Result<()> {
         let mut body = html_body(64, async |out| {
             {
                 // The renderer gives up on a template that is waiting for data, then ignores the refused write.
-                let mut slow =
-                    Box::pin(html! { out; p title=(pending::<&str>().await) { "never" } });
+                let mut slow = pin!(html! { out; p title=(pending::<&str>().await) { "never" } });
                 let waker = noop_waker();
                 assert!(
                     slow.as_mut()
