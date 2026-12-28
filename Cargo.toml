@@ -15,9 +15,6 @@ include = ["src/**", "context/**", "Cargo.toml", "readme.md", "license.md", "rel
 members = ["macros", "bake", "benchmarks/rendering"]
 resolver = "3"
 
-[workspace.metadata.bake.release]
-reviewers = ["base-rs/maintainers"]
-
 # The gate on instructions (design/rendering.md): the benchmark suite's timed operations, as
 # `stage_measured` runs them, on each workload under the engine and the handwritten reference,
 # counted by callgrind with `cargo bake benchmark:instructions --base REV`. The runs are listed

@@ -35,7 +35,7 @@ HTML escaping does not validate URL schemes or sanitize arbitrary markup. Script
 
 ## Releasing
 
-Prepare a release with `cargo bake cargo:release:patch` (or `minor`, `major`, or `bump --version X.Y.Z`), which commits the version bump with a `Release: vVERSION` trailer, validates it, and opens a pull request. After review and merge, GitHub Actions publishes both crates through the `crates-io` environment. Follow the shared [Releasing skill](https://github.com/base-rs/base-project/blob/main/context/releasing.md).
+Prepare a release with `cargo bake cargo:release:patch` (or `minor`, `major`, or `bump --version X.Y.Z`) from a clean checkout of `main`; it bumps the version, commits, validates the candidate, and opens the pull request. Merging the pull request releases it: GitHub Actions publishes the packages, tags the commit, and creates the matching GitHub Release from `releases.md`. Follow the shared [Releasing skill](https://github.com/base-rs/base-project/blob/main/context/releasing.md).
 
 ## Releases
 
